@@ -2,6 +2,15 @@ import { client } from '@/api/client.gen'
 
 export default defineNuxtPlugin(() => {
     const authStore = useAuthStore()
+
+    // The API is on a different host (api.*) from the SPA (app.*).
+    const apiBaseUrl = useRuntimeConfig().public.apiBaseUrl as string
+    setCsrfBaseUrl(apiBaseUrl)
+
+    // CSRF: send the in-memory X-CSRFToken on state-changing requests; retry once on a CSRF 403.
+    client.interceptors.request.use(csrfRequestInterceptor)
+    client.interceptors.response.use(csrfRetryInterceptor)
+
     let isRefreshing = false
     let failedQueue: Array<{ resolve: () => void; reject: (error: any) => void }> = []
 

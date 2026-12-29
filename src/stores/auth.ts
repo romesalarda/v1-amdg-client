@@ -31,6 +31,9 @@ export const useAuthStore = defineStore('auth', {
                 })
 
                 if (response.data) {
+                    // Django rotates the CSRF token on login
+                    clearCsrfToken()
+                    await fetchCsrfToken().catch(() => {})
                     await this.fetchUser()
                     if (!this.isAuthenticated) {
                         throw new Error('Failed to fetch user after login')
@@ -143,6 +146,9 @@ export const useAuthStore = defineStore('auth', {
                 this.user = null
                 this.isAuthenticated = false
                 this.initPromise = null
+                // Drop the old token and get one for the logged-out session
+                clearCsrfToken()
+                await fetchCsrfToken().catch(() => {})
                 const router = useRouter()
                 router.push('/login')
             }
