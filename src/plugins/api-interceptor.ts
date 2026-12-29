@@ -3,11 +3,9 @@ import { client } from '@/api/client.gen'
 export default defineNuxtPlugin(() => {
     const authStore = useAuthStore()
 
-    // The API is on a different host (api.*) from the SPA (app.*): send requests to the
-    // API origin and include the cookies on them.
+    // The API is on a different host (api.*) from the SPA (app.*).
     const apiBaseUrl = useRuntimeConfig().public.apiBaseUrl as string
     setCsrfBaseUrl(apiBaseUrl)
-    client.setConfig({ baseUrl: apiBaseUrl, credentials: 'include' })
 
     // CSRF: send the in-memory X-CSRFToken on state-changing requests; retry once on a CSRF 403.
     client.interceptors.request.use(csrfRequestInterceptor)
